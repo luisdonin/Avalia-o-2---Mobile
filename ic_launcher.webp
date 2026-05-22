@@ -1,0 +1,32 @@
+package com.example.av2.viewmodel;
+
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModel;
+import com.example.av2.model.Cidade;
+import com.example.av2.repository.PetRepository;
+import java.util.List;
+
+public class CidadeViewModel extends ViewModel {
+
+    private PetRepository repository;
+
+    public CidadeViewModel() {
+        repository = new PetRepository();
+    }
+
+    public LiveData<List<Cidade>> getCidades() {
+        return repository.getCidades();
+    }
+
+    public LiveData<Cidade> insertCidade(Cidade cidade) {
+        return repository.insertCidade(cidade);
+    }
+
+    public LiveData<Cidade> updateCidade(Integer id, Cidade cidade) {
+        return repository.updateCidade(id, cidade);
+    }
+
+    public LiveData<Boolean> deleteCidade(Integer id) {
+        return repository.deleteCidade(id);
+    }
+}

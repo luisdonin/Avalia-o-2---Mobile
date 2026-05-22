@@ -1,0 +1,84 @@
+package com.example.av2.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.av2.R;
+import com.example.av2.model.Raca;
+import java.util.ArrayList;
+import java.util.List;
+
+public class RacaAdapter extends RecyclerView.Adapter<RacaAdapter.RacaViewHolder> {
+
+    private List<Raca> racas = new ArrayList<>();
+    private OnItemClickListener listener;
+    private OnDeleteClickListener deleteListener;
+
+    @NonNull
+    @Override
+    public RacaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_raca, parent, false);
+        return new RacaViewHolder(itemView);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RacaViewHolder holder, int position) {
+        Raca currentRaca = racas.get(position);
+        holder.tvNome.setText(currentRaca.getDescricao());
+    }
+
+    @Override
+    public int getItemCount() {
+        return racas.size();
+    }
+
+    public void setRacas(List<Raca> racas) {
+        this.racas = racas;
+        notifyDataSetChanged();
+    }
+
+    class RacaViewHolder extends RecyclerView.ViewHolder {
+        private TextView tvNome;
+        private ImageButton btnDelete;
+
+        public RacaViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvNome = itemView.findViewById(R.id.tv_raca_nome);
+            btnDelete = itemView.findViewById(R.id.btn_delete_raca);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(racas.get(position));
+                }
+            });
+
+            btnDelete.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (deleteListener != null && position != RecyclerView.NO_POSITION) {
+                    deleteListener.onDeleteClick(racas.get(position));
+                }
+            });
+        }
+    }
+
+    public interface OnItemClickListener {
+        void onItemClick(Raca raca);
+    }
+
+    public interface OnDeleteClickListener {
+        void onDeleteClick(Raca raca);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
+    public void setOnDeleteClickListener(OnDeleteClickListener listener) {
+        this.deleteListener = listener;
+    }
+}

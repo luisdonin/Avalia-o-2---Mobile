@@ -1,0 +1,88 @@
+package com.example.av2;
+
+import android.os.Bundle;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.example.av2.adapter.CidadeAdapter;
+import com.example.av2.databinding.ActivityCidadeBinding;
+import com.example.av2.model.Cidade;
+import com.example.av2.viewmodel.CidadeViewModel;
+
+public class CidadeActivity extends AppCompatActivity {
+
+    private ActivityCidadeBinding binding;
+    private CidadeViewModel viewModel;
+    private CidadeAdapter adapter;
+    private Cidade selectedCidade;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityCidadeBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        viewModel = new ViewModelProvider(this).get(CidadeViewModel.class);
+        setupRecyclerView();
+        observeViewModel();
+        setupListeners();
+    }
+
+    private void setupRecyclerView() {
+        adapter = new CidadeAdapter();
+        binding.rvCidades.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvCidades.setAdapter(adapter);
+        adapter.setOnItemClickListener(cidade -> {
+            selectedCidade = cidade;
+            binding.etNome.setText(cidade.getNome());
+            binding.etUf.setText(cidade.getUf());
+        });
+    }
+
+    private void observeViewModel() {
+        viewModel.getCidades().observe(this, cidades -> {
+            if (cidades != null) {
+                adapter.setCidades(cidades);
+            } else {
+                Toast.makeText(this, R.string.error_load_cities, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void setupListeners() {
+        binding.btnOk.setOnClickListener(v -> {
+            String nome = binding.etNome.getText() != null ? binding.etNome.getText().toString() : "";
+            String uf = binding.etUf.getText() != null ? binding.etUf.getText().toString() : "";
+
+            if (nome.isEmpty() || uf.isEmpty()) {
+                Toast.makeText(this, R.string.error_offline_message, Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (selectedCidade == null) {
+                Cidade novaCidade = new Cidade();
+                novaCidade.setNome(nome);
+                novaCidade.setUf(uf);
+                viewModel.insertCidade(novaCidade).observe(this, c -> refreshList());
+            } else {
+                selectedCidade.setNome(nome);
+                selectedCidade.setUf(uf);
+                viewModel.updateCidade(selectedCidade.getId(), selectedCidade).observe(this, c -> refreshList());
+            }
+            clearFields();
+        });
+
+        binding.btnCancelar.setOnClickListener(v -> finish());
+    }
+
+    private void refreshList() {
+        observeViewModel();
+    }
+
+    private void clearFields() {
+        binding.etNome.setText("");
+        binding.etUf.setText("");
+        selectedCidade = null;
+    }
+}

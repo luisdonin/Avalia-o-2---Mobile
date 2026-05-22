@@ -1,0 +1,68 @@
+package com.example.av2.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.av2.R;
+import com.example.av2.model.Cidade;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CidadeAdapter extends RecyclerView.Adapter<CidadeAdapter.CidadeViewHolder> {
+
+    private List<Cidade> cidades = new ArrayList<>();
+    private OnItemClickListener listener;
+
+    @NonNull
+    @Override
+    public CidadeViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_cidade, parent, false);
+        return new CidadeViewHolder(itemView);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull CidadeViewHolder holder, int position) {
+        Cidade currentCidade = cidades.get(position);
+        holder.tvNome.setText(currentCidade.getNome());
+        holder.tvUf.setText(currentCidade.getUf());
+    }
+
+    @Override
+    public int getItemCount() {
+        return cidades.size();
+    }
+
+    public void setCidades(List<Cidade> cidades) {
+        this.cidades = cidades;
+        notifyDataSetChanged();
+    }
+
+    class CidadeViewHolder extends RecyclerView.ViewHolder {
+        private TextView tvNome;
+        private TextView tvUf;
+
+        public CidadeViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvNome = itemView.findViewById(R.id.tv_cidade_nome);
+            tvUf = itemView.findViewById(R.id.tv_cidade_uf);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(cidades.get(position));
+                }
+            });
+        }
+    }
+
+    public interface OnItemClickListener {
+        void onItemClick(Cidade cidade);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+}

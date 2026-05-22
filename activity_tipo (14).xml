@@ -1,0 +1,60 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Av2" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Main colors -->
+        <item name="android:windowBackground">@color/background_main</item>
+        <item name="colorPrimary">@color/button_background</item>
+        <item name="colorOnPrimary">@color/text_primary</item>
+        <item name="colorSurface">@color/surface_card</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/input_border</item>
+
+        <!-- Global Text Styles -->
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+
+        <!-- CORREÇÃO DO MENU DE OPÇÕES (TOOLBAR) -->
+        <item name="actionMenuTextColor">@color/white</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.App.PopupMenu</item>
+        <item name="android:actionBarPopupTheme">@style/ThemeOverlay.App.PopupMenu</item>
+
+        <!-- Global Button and Input Styles -->
+        <item name="materialButtonStyle">@style/Widget.App.Button.Minimalist</item>
+        <item name="textInputStyle">@style/Widget.App.TextInputLayout.Minimalist</item>
+    </style>
+
+    <style name="Theme.Av2" parent="Base.Theme.Av2" />
+
+    <!-- Estilo específico para o Popup Menu (Overflow) -->
+    <!-- Força explicitamente as cores primárias para evitar reversão para preto em Runtime -->
+    <style name="ThemeOverlay.App.PopupMenu" parent="ThemeOverlay.Material3.Dark">
+        <item name="colorSurface">@color/surface_card</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/white</item>
+    </style>
+
+    <!-- Estilo de Botão Minimalista -->
+    <style name="Widget.App.Button.Minimalist" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/button_background</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="strokeColor">@color/button_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.App.SmallComponent</item>
+    </style>
+
+    <!-- Estilo de Campo de Entrada Minimalista -->
+    <style name="Widget.App.TextInputLayout.Minimalist" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/surface_card</item>
+        <item name="boxStrokeColor">@color/input_border</item>
+        <item name="hintTextColor">@color/text_hint</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="boxStrokeWidth">1dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">4dp</item>
+    </style>
+</resources>

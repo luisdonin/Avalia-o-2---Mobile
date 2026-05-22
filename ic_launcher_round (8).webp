@@ -1,0 +1,92 @@
+package com.example.av2;
+
+import android.os.Bundle;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.example.av2.adapter.TipoAdapter;
+import com.example.av2.databinding.ActivityTipoBinding;
+import com.example.av2.model.Tipo;
+import com.example.av2.viewmodel.TipoViewModel;
+
+public class TipoActivity extends AppCompatActivity {
+
+    private ActivityTipoBinding binding;
+    private TipoViewModel viewModel;
+    private TipoAdapter adapter;
+    private Tipo selectedTipo;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_tipo);
+
+        viewModel = new ViewModelProvider(this).get(TipoViewModel.class);
+        binding.setViewModel(viewModel);
+        binding.setLifecycleOwner(this);
+
+        setupRecyclerView();
+        observeViewModel();
+        setupListeners();
+    }
+
+    private void setupRecyclerView() {
+        adapter = new TipoAdapter();
+        binding.rvTipos.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvTipos.setAdapter(adapter);
+
+        adapter.setOnItemClickListener(tipo -> {
+            selectedTipo = tipo;
+            binding.etDescricao.setText(tipo.getDescricao());
+        });
+
+        adapter.setOnDeleteClickListener(tipo -> viewModel.deleteTipo(tipo.getId()).observe(this, success -> {
+            if (success) {
+                refreshList();
+            }
+        }));
+    }
+
+    private void observeViewModel() {
+        viewModel.getTipos().observe(this, tipos -> {
+            if (tipos != null) {
+                adapter.setTipos(tipos);
+            } else {
+                Toast.makeText(this, R.string.error_load_types, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void setupListeners() {
+        binding.btnOk.setOnClickListener(v -> {
+            String descricao = binding.etDescricao.getText() != null ? binding.etDescricao.getText().toString() : "";
+
+            if (descricao.isEmpty()) {
+                return;
+            }
+
+            if (selectedTipo == null) {
+                Tipo novoTipo = new Tipo();
+                novoTipo.setDescricao(descricao);
+                viewModel.insertTipo(novoTipo).observe(this, t -> refreshList());
+            } else {
+                selectedTipo.setDescricao(descricao);
+                viewModel.updateTipo(selectedTipo.getId(), selectedTipo).observe(this, t -> refreshList());
+            }
+            clearFields();
+        });
+
+        binding.btnCancelar.setOnClickListener(v -> finish());
+    }
+
+    private void refreshList() {
+        observeViewModel();
+    }
+
+    private void clearFields() {
+        binding.etDescricao.setText("");
+        selectedTipo = null;
+    }
+}

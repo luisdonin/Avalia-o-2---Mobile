@@ -1,0 +1,84 @@
+package com.example.av2.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.av2.R;
+import com.example.av2.model.Tipo;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TipoAdapter extends RecyclerView.Adapter<TipoAdapter.TipoViewHolder> {
+
+    private List<Tipo> tipos = new ArrayList<>();
+    private OnItemClickListener listener;
+    private OnDeleteClickListener deleteListener;
+
+    @NonNull
+    @Override
+    public TipoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_tipo, parent, false);
+        return new TipoViewHolder(itemView);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull TipoViewHolder holder, int position) {
+        Tipo currentTipo = tipos.get(position);
+        holder.tvDescricao.setText(currentTipo.getDescricao());
+    }
+
+    @Override
+    public int getItemCount() {
+        return tipos.size();
+    }
+
+    public void setTipos(List<Tipo> tipos) {
+        this.tipos = tipos;
+        notifyDataSetChanged();
+    }
+
+    class TipoViewHolder extends RecyclerView.ViewHolder {
+        private TextView tvDescricao;
+        private ImageButton btnDelete;
+
+        public TipoViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvDescricao = itemView.findViewById(R.id.tv_tipo_descricao);
+            btnDelete = itemView.findViewById(R.id.btn_delete_tipo);
+
+            itemView.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onItemClick(tipos.get(position));
+                }
+            });
+
+            btnDelete.setOnClickListener(v -> {
+                int position = getAdapterPosition();
+                if (deleteListener != null && position != RecyclerView.NO_POSITION) {
+                    deleteListener.onDeleteClick(tipos.get(position));
+                }
+            });
+        }
+    }
+
+    public interface OnItemClickListener {
+        void onItemClick(Tipo tipo);
+    }
+
+    public interface OnDeleteClickListener {
+        void onDeleteClick(Tipo tipo);
+    }
+
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        this.listener = listener;
+    }
+
+    public void setOnDeleteClickListener(OnDeleteClickListener listener) {
+        this.deleteListener = listener;
+    }
+}

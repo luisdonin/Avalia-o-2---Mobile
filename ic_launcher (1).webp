@@ -1,0 +1,149 @@
+package com.example.av2;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.databinding.DataBindingUtil;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.example.av2.adapter.AnimalAdapter;
+import com.example.av2.databinding.ActivitySearchAnimalBinding;
+import com.example.av2.model.Cidade;
+import com.example.av2.model.Raca;
+import com.example.av2.model.Tipo;
+import com.example.av2.viewmodel.AnimalSearchViewModel;
+import java.util.ArrayList;
+import java.util.List;
+
+public class AnimalSearchActivity extends AppCompatActivity {
+
+    private ActivitySearchAnimalBinding binding;
+    private AnimalSearchViewModel viewModel;
+    private AnimalAdapter adapter;
+    private List<Cidade> listCidades = new ArrayList<>();
+    private List<Tipo> listTipos = new ArrayList<>();
+    private List<Raca> listRacas = new ArrayList<>();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_search_animal);
+
+        viewModel = new ViewModelProvider(this).get(AnimalSearchViewModel.class);
+        binding.setViewModel(viewModel);
+        binding.setLifecycleOwner(this);
+
+        setupRecyclerView();
+        loadSpinners();
+        observeViewModel();
+        setupListeners();
+    }
+
+    private void setupRecyclerView() {
+        adapter = new AnimalAdapter();
+        binding.rvAnimals.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvAnimals.setAdapter(adapter);
+    }
+
+    private void loadSpinners() {
+        viewModel.getCidades().observe(this, cidades -> {
+            if (cidades != null && !cidades.isEmpty()) {
+                listCidades = cidades;
+                List<Object> items = new ArrayList<>();
+                items.add("Todas");
+                items.addAll(cidades);
+                ArrayAdapter<Object> adapterSp = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items);
+                adapterSp.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                binding.spCidade.setAdapter(adapterSp);
+            }
+        });
+
+        viewModel.getTipos().observe(this, tipos -> {
+            if (tipos != null && !tipos.isEmpty()) {
+                listTipos = tipos;
+                List<Object> items = new ArrayList<>();
+                items.add("Todos");
+                items.addAll(tipos);
+                ArrayAdapter<Object> adapterSp = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items);
+                adapterSp.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                binding.spTipo.setAdapter(adapterSp);
+            }
+        });
+    }
+
+    private void observeViewModel() {
+        viewModel.getRacas().observe(this, racas -> {
+            if (racas != null && !racas.isEmpty()) {
+                listRacas = racas;
+                List<Object> items = new ArrayList<>();
+                items.add("Todas");
+                items.addAll(racas);
+                ArrayAdapter<Object> adapterSp = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items);
+                adapterSp.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                binding.spRaca.setAdapter(adapterSp);
+            } else {
+                binding.spRaca.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"Todas"}));
+            }
+        });
+    }
+
+    private void setupListeners() {
+        binding.spTipo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position > 0 && (position - 1) < listTipos.size()) {
+                    viewModel.filterRacas(listTipos.get(position - 1).getId());
+                } else {
+                    binding.spRaca.setAdapter(new ArrayAdapter<>(AnimalSearchActivity.this, android.R.layout.simple_spinner_item, new String[]{"Todas"}));
+                    listRacas.clear();
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        binding.btnSearch.setOnClickListener(v -> executeSearch());
+        binding.btnSearchCancelar.setOnClickListener(v -> finish());
+    }
+
+    private void executeSearch() {
+        String finalidade = binding.rbAdopt.isChecked() ? "D" : "A";
+        Integer idadeDe = parseInteger(binding.etIdadeDe.getText() != null ? binding.etIdadeDe.getText().toString().trim() : "");
+        Integer idadeAte = parseInteger(binding.etIdadeAte.getText() != null ? binding.etIdadeAte.getText().toString().trim() : "");
+        Integer ddd = parseInteger(binding.etDdd.getText() != null ? binding.etDdd.getText().toString().trim() : "");
+        
+        Integer idCidade = null;
+        int cidadePos = binding.spCidade.getSelectedItemPosition();
+        if (cidadePos > 0 && (cidadePos - 1) < listCidades.size()) idCidade = listCidades.get(cidadePos - 1).getId();
+
+        Integer idTipo = null;
+        int tipoPos = binding.spTipo.getSelectedItemPosition();
+        if (tipoPos > 0 && (tipoPos - 1) < listTipos.size()) idTipo = listTipos.get(tipoPos - 1).getId();
+
+        Integer idRaca = null;
+        int racaPos = binding.spRaca.getSelectedItemPosition();
+        if (racaPos > 0 && (racaPos - 1) < listRacas.size()) idRaca = listRacas.get(racaPos - 1).getId();
+
+        viewModel.buscarAnimais(idadeDe, idadeAte, idTipo, ddd, finalidade, idCidade, idRaca).observe(this, animals -> {
+            if (animals != null) {
+                if (animals.isEmpty()) {
+                    Toast.makeText(this, R.string.error_no_animals_found, Toast.LENGTH_SHORT).show();
+                }
+                adapter.setAnimals(animals);
+            } else {
+                Toast.makeText(this, R.string.error_search_animals, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private Integer parseInteger(String val) {
+        try {
+            return Integer.parseInt(val);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

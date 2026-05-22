@@ -1,0 +1,57 @@
+package com.example.av2.adapter;
+
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.av2.R;
+import com.example.av2.databinding.ItemAnimalBinding;
+import com.example.av2.model.Animal;
+import java.util.ArrayList;
+import java.util.List;
+
+public class AnimalAdapter extends RecyclerView.Adapter<AnimalAdapter.AnimalViewHolder> {
+
+    @NonNull
+    private List<Animal> animals = new ArrayList<>();
+
+    @NonNull
+    @Override
+    public AnimalViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemAnimalBinding binding = ItemAnimalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        return new AnimalViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull AnimalViewHolder holder, int position) {
+        if (position < 0 || position >= animals.size()) return;
+        Animal current = animals.get(position);
+        if (current == null) return;
+
+        holder.binding.setAnimal(current);
+        holder.binding.executePendingBindings();
+    }
+
+    @Override
+    public int getItemCount() {
+        return animals.size();
+    }
+
+    public void setAnimals(List<Animal> newAnimals) {
+        if (newAnimals != null) {
+            this.animals = new ArrayList<>(newAnimals);
+        } else {
+            this.animals = new ArrayList<>();
+        }
+        notifyDataSetChanged();
+    }
+
+    static class AnimalViewHolder extends RecyclerView.ViewHolder {
+        private final ItemAnimalBinding binding;
+
+        public AnimalViewHolder(@NonNull ItemAnimalBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+}

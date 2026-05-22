@@ -1,0 +1,44 @@
+package com.example.av2.viewmodel;
+
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
+import androidx.lifecycle.ViewModel;
+import com.example.av2.model.Animal;
+import com.example.av2.model.Cidade;
+import com.example.av2.model.Raca;
+import com.example.av2.model.Tipo;
+import com.example.av2.repository.PetRepository;
+import java.util.List;
+
+public class AnimalSearchViewModel extends ViewModel {
+
+    private final PetRepository repository;
+    private final MutableLiveData<Integer> selectedTypeId = new MutableLiveData<>();
+    private final LiveData<List<Raca>> racas;
+
+    public AnimalSearchViewModel() {
+        repository = new PetRepository();
+        racas = Transformations.switchMap(selectedTypeId, repository::getRacas);
+    }
+
+    public void filterRacas(Integer idTipo) {
+        selectedTypeId.setValue(idTipo);
+    }
+
+    public LiveData<List<Raca>> getRacas() {
+        return racas;
+    }
+
+    public LiveData<List<Cidade>> getCidades() {
+        return repository.getCidades();
+    }
+
+    public LiveData<List<Tipo>> getTipos() {
+        return repository.getTipos();
+    }
+
+    public LiveData<List<Animal>> buscarAnimais(Integer idadeDe, Integer idadeAte, Integer idTipo, Integer ddd, String finalidade, Integer idCidade, Integer idRaca) {
+        return repository.buscarAnimais(idadeDe, idadeAte, idTipo, ddd, finalidade, idCidade, idRaca);
+    }
+}
